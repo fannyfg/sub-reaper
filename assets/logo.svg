@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" role="img" aria-labelledby="title desc">
+  <title id="title">Sub Reaper logo</title>
+  <desc id="desc">Elegant cream serif wordmark on deep plum with a four-point sparkle.</desc>
+  <rect width="900" height="620" fill="#37264A"/>
+  <g fill="#EBCDC3">
+    <path d="M450 128l7 24 24 7-24 7-7 24-7-24-24-7 24-7z"/>
+    <text x="450" y="300" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-size="112" letter-spacing="2">Sub Reaper</text>
+    <text x="450" y="368" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="11">RENEWALS, REAPED</text>
+  </g>
+</svg>

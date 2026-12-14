@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Sub Reaper preview</title>
+  <desc id="desc">A private subscription tracker showing the next charge, monthly and yearly costs, upcoming renewals and cancellation links.</desc>
+  <rect width="1200" height="675" fill="#f7ece6"/>
+  <rect width="1200" height="76" fill="#37264a"/>
+  <path d="M600 14l4 14 14 4-14 4-4 14-4-14-14-4 14-4z" fill="#ebcdc3"/>
+  <text x="600" y="66" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#ebcdc3">Sub Reaper</text>
+  <rect x="70" y="112" width="1060" height="238" rx="6" fill="#37264a"/>
+  <text x="130" y="245" font-family="Georgia,serif" font-size="82" fill="#ebcdc3">Sub Reaper</text>
+  <text x="134" y="292" font-family="Arial,sans-serif" font-size="17" letter-spacing="8" fill="#d8c8d2">RENEWALS, REAPED</text>
+  <rect x="720" y="150" width="330" height="162" rx="22" fill="#fbf3ef"/>
+  <text x="750" y="190" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="4" fill="#774c60">NEXT CHARGE</text>
+  <text x="1018" y="190" text-anchor="end" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#8f4250">IN 2 DAYS</text>
+  <text x="750" y="242" font-family="Georgia,serif" font-size="34" fill="#37264a">Forgotten app trial</text>
+  <text x="1018" y="242" text-anchor="end" font-family="Georgia,serif" font-size="32" fill="#37264a">€7.99</text>
+  <rect x="750" y="268" width="268" height="4" rx="2" fill="#ead9dc"/>
+  <rect x="750" y="268" width="248" height="4" rx="2" fill="#b85e6a"/>
+  <text x="70" y="425" font-family="Georgia,serif" font-size="42" fill="#37264a">At a glance</text>
+  <g font-family="Arial,sans-serif" fill="#774c60">
+    <text x="70" y="478" font-size="13" letter-spacing="4">MONTHLY COST</text>
+    <text x="355" y="478" font-size="13" letter-spacing="4">YEARLY COST</text>
+    <text x="640" y="478" font-size="13" letter-spacing="4">RENEWING SOON</text>
+    <text x="925" y="478" font-size="13" letter-spacing="4">SAVED</text>
+  </g>
+  <g font-family="Georgia,serif" fill="#37264a">
+    <text x="70" y="532" font-size="48">€32.97</text>
+    <text x="355" y="532" font-size="48">€395.64</text>
+    <text x="640" y="532" font-size="48">3</text>
+    <text x="925" y="532" font-size="48">€119.88</text>
+  </g>
+  <line x1="70" y1="575" x2="1130" y2="575" stroke="#ddc8ce"/>
+  <text x="70" y="622" font-family="Arial,sans-serif" font-size="20" fill="#37264a">No account. No bank login. Local-first, with optional encrypted sync.</text>
+  <text x="1130" y="622" text-anchor="end" font-family="Georgia,serif" font-style="italic" font-size="24" fill="#774c60">Made by Fanný</text>
+</svg>
