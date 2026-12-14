@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A private, local-first subscription tracker. See renewals, monthly and yearly costs, and cancel the subscriptions you no longer need.">
+  <title>Sub Reaper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#37264a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Sub Reaper">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <script>
+    (() => {
+      const saved = localStorage.getItem("sub-reaper-theme");
+      const theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Sub Reaper home"><svg class="brand-logo" viewBox="0 0 360 92" role="img" aria-label="Sub Reaper">
+        <path d="M180 2l3 11 11 3-11 3-3 11-3-11-11-3 11-3z" fill="#EBCDC3"/>
+        <text x="180" y="62" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-size="44" letter-spacing="1" fill="#EBCDC3">Sub Reaper</text>
+        <text x="180" y="84" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="5" fill="#D8C8D2">RENEWALS, REAPED</text>
+      </svg></a>
+    <div class="top-actions">
+      <span class="save-state" id="saveState">Local only</span>
+      <button class="ghost theme-toggle" id="themeBtn" type="button" aria-label="Switch to dark mode" aria-pressed="false">☾ Dark</button>
+      <button class="ghost" id="monthlyCheckBtn" type="button">Monthly check</button>
+      <details class="more-menu">
+        <summary class="ghost">More</summary>
+        <div class="more-menu-panel">
+          <button id="calendarBtn" type="button">Add to calendar</button>
+          <button id="helpBtn" type="button">How it works</button>
+          <button id="syncBtn" type="button">Anonymous sync</button>
+          <button id="installBtn" type="button">Install app</button>
+          <button id="exportBtn" type="button">Export backup</button>
+          <button id="importBtn" type="button">Import backup</button>
+        </div>
+      </details>
+      
+      <button class="primary" id="newBtn" type="button">+ Add a subscription</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-logo" aria-label="Sub Reaper logo">
+        <svg viewBox="0 0 720 250" role="img" aria-labelledby="heroLogoTitle">
+          <title id="heroLogoTitle">Sub Reaper — Renewals, reaped</title>
+          <path d="M360 8l6 22 22 6-22 6-6 22-6-22-22-6 22-6z" fill="#EBCDC3"/>
+          <text x="360" y="150" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-size="104" letter-spacing="2" fill="#EBCDC3">Sub Reaper</text>
+          <text x="360" y="205" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="21" font-weight="600" letter-spacing="11" fill="#D8C8D2">RENEWALS, REAPED</text>
+        </svg>
+      </div>
+      <h1 class="visually-hidden">Your renewals</h1>
+      <div class="hero-side">
+        <aside class="next-charge" aria-label="Next charge">
+          <div class="next-charge-head">
+            <span>Next charge</span>
+            <button class="next-charge-pill" id="ticketWhen" type="button">Start here</button>
+          </div>
+          <div class="next-charge-main">
+            <div>
+              <strong id="ticketName">Nothing scheduled</strong>
+              <p id="ticketMeta">Add a subscription to start</p>
+            </div>
+            <b id="ticketPrice">€0.00</b>
+          </div>
+          <div class="next-charge-progress" aria-hidden="true"><span id="ticketProgress"></span></div>
+          <div class="next-charge-foot">
+            <span id="ticketDate">No renewal date yet</span>
+            <a id="ticketCancel" href="#" target="_blank" rel="noopener noreferrer" hidden>Cancel / account ↗</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="renewal-review" id="renewalReview" hidden>
+      <div>
+        <p class="eyebrow">Renewal check</p>
+        <h2>Did these renew?</h2>
+        <p>Confirm the charge and Sub Reaper will move each date to the next cycle.</p>
+      </div>
+      <div id="renewalReviewList" class="review-list"></div>
+    </section>
+
+    <section class="welcome" id="welcomePanel" hidden>
+      <div>
+        <p class="eyebrow">First time here</p>
+        <h2>Start with one subscription.</h2>
+        <p>Add the name, price and next renewal date. That is enough to see the monthly and yearly cost. Cancellation links, notes and sync can wait.</p>
+      </div>
+      <div class="welcome-actions">
+        <button class="primary" id="welcomeAddBtn" type="button">Add my first subscription</button>
+      </div>
+    </section>
+
+    <div class="summary-head">
+      <div><p class="eyebrow">Overview</p><h2>At a glance</h2></div>
+        <select id="currencySelect" aria-label="Currency">
+          <option value="EUR">EUR €</option>
+          <option value="USD">USD $</option>
+          <option value="GBP">GBP £</option>
+          <option value="RON">RON lei</option>
+        </select>
+    </div>
+    <section class="stats" aria-label="Subscription summary">
+      <article>
+        <span>Monthly cost</span>
+        <strong id="monthlyTotal">€0.00</strong>
+        <small>Active, normalized</small>
+      </article>
+      <article>
+        <span>Yearly cost</span>
+        <strong id="yearlyTotal">€0.00</strong>
+        <small>If unchanged</small>
+      </article>
+      <article>
+        <span>Renewing soon</span>
+        <strong id="soonTotal">0</strong>
+        <small>Next 30 days</small>
+      </article>
+      <article class="saved">
+        <span>Saved by cancelling</span>
+        <strong id="savedTotal">€0.00</strong>
+        <small>Yearly estimate</small>
+      </article>
+    </section>
+
+    <section class="quick-start" aria-label="Quick start">
+      <div>
+        <strong>New here?</strong>
+        <span>Start with the subscriptions most people forget. You can edit every detail.</span>
+      </div>
+      <div class="preset-row">
+        <button type="button" data-preset="Streaming|Entertainment">Streaming</button>
+        <button type="button" data-preset="Music|Music">Music</button>
+        <button type="button" data-preset="Cloud storage|Cloud &amp; storage">Cloud</button>
+        <button type="button" data-preset="Gym|Health &amp; fitness">Gym</button>
+        <button type="button" data-preset="App trial|Software">App trial</button>
+      </div>
+      <ol class="starter-steps" id="starterSteps">
+        <li data-step="add"><span>1</span>Add three subscriptions</li>
+        <li data-step="links"><span>2</span>Paste one cancellation link</li>
+        <li data-step="backup"><span>3</span>Export a backup or set up sync</li>
+      </ol>
+    </section>
+
+    <div class="workspace">
+    <section class="panel upcoming-panel">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Next 30 days</p>
+          <h2>Upcoming renewals</h2>
+        </div>
+      </div>
+      <div class="timeline" aria-label="Renewals in the next 30 days">
+          <div class="timeline-track" id="timelineTrack"></div>
+          <div class="timeline-scale"><span>Today</span><span>15 days</span><span>30 days</span></div>
+        </div>
+        <div id="upcomingList" class="upcoming-list"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head wrap">
+        <div>
+          <p class="eyebrow">Your list</p>
+          <h2>All subscriptions</h2>
+        </div>
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="Search subscriptions…  ( / )" aria-label="Search subscriptions" autocomplete="off">
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="trial">Trial</option>
+            <option value="paused">Paused</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <button class="ghost clear-filters" id="clearFiltersBtn" type="button" hidden>Clear filters</button>
+          <select id="sortSelect" aria-label="Sort subscriptions">
+            <option value="renewal">Next renewal</option>
+            <option value="cost-desc">Highest cost</option>
+            <option value="cost-asc">Lowest cost</option>
+            <option value="name">Name</option>
+          </select>
+        </div>
+      </div>
+      <p class="result-count" id="resultCount" aria-live="polite"></p>
+      <div id="cards" class="cards"></div>
+      <div id="emptyState" class="empty" hidden>
+        <div class="empty-mark">✓</div>
+        <h3>No subscriptions yet.</h3>
+        <p>Add your first subscription to start tracking renewals.</p>
+        <div>
+          <button class="primary" id="emptyNewBtn" type="button">Add subscription</button>
+        </div>
+      </div>
+    </section>
+
+    </div>
+
+    <section class="privacy">
+      <strong>Your data, your browser.</strong>
+      <span>Subscriptions are stored locally by default. Export a backup before clearing browser data, or use a sync code for a second device.</span>
+      <button class="danger-link" id="clearBtn" type="button">Delete all local data</button>
+    </section>
+    <section class="notes" aria-label="How Sub Reaper works">
+      <details class="notes-details">
+        <summary><span>Good to know</span><small>Backup, sync, reminders and estimates</small></summary>
+      <div class="notes-grid">
+        <article>
+          <h3>Backup file</h3>
+          <p><strong>Export backup</strong> downloads one JSON file with your subscriptions and currency. Keep it somewhere safe. On another browser or device, use <strong>Import</strong> and choose that file. Anyone with the file can read it, so do not post it publicly.</p>
+        </article>
+        <article>
+          <h3>Sync code</h3>
+          <p>Generate a code on the first device, save it like a password, then enter the same code on the second device. Your list is encrypted in the browser before syncing; the server stores the encrypted copy, not a readable list. If you lose the code, the synced copy cannot be recovered.</p>
+        </article>
+        <article>
+          <h3>Without sync</h3>
+          <p>Your subscriptions stay in this browser. Clearing site data can delete them, and another browser will start empty. Export a backup before switching devices or clearing browser data.</p>
+        </article>
+        <article>
+          <h3>Reminders</h3>
+          <p>Use <strong>Add to calendar</strong> to download renewal events with alerts for your phone or computer calendar. The reminder setting controls how many days before each renewal the alert appears.</p>
+        </article>
+        <article>
+          <h3>Costs and savings</h3>
+          <p>Monthly and yearly totals are estimates based on the prices and billing cycles you entered. Taxes, price rises, exchange rates and one-off fees are not included.</p>
+        </article>
+        <article>
+          <h3>Cancellation links</h3>
+          <p>Paste the account or cancellation page for each service. Sub Reaper only opens the link; it does not log in for you or cancel anything by itself.</p>
+        </article>
+      </div>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <span class="footer-logo" aria-label="Sub Reaper logo"><svg viewBox="0 0 360 92" role="img" aria-label="Sub Reaper"><path d="M180 2l3 11 11 3-11 3-3 11-3-11-11-3 11-3z" fill="#EBCDC3"/><text x="180" y="62" text-anchor="middle" font-family="Old Standard TT, Georgia, serif" font-size="44" letter-spacing="1" fill="#EBCDC3">Sub Reaper</text><text x="180" y="84" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="5" fill="#D8C8D2">RENEWALS, REAPED</text></svg></span>
+    <span>Made by <a class="maker-link" href="https://guns.lol/.fanny" target="_blank" rel="noopener noreferrer">Fanný</a></span>
+  </footer>
+
+  <dialog id="editorDialog">
+    <form id="editorForm" method="dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Subscription</p>
+          <h2 id="dialogTitle">Add subscription</h2>
+        </div>
+        <button class="icon-btn" id="closeDialogBtn" type="button" aria-label="Close">×</button>
+      </div>
+      <input type="hidden" id="fieldId">
+      <div class="form-grid">
+        <label class="wide">Name
+          <input id="fieldName" required maxlength="80" placeholder="Netflix, Spotify, gym…">
+        </label>
+        <label>Price
+          <input id="fieldPrice" required type="number" min="0" max="1000000" step="0.01" inputmode="decimal" placeholder="9.99">
+        </label>
+        <label>Billing cycle
+          <select id="fieldCycle">
+            <option value="weekly">Weekly</option>
+            <option value="monthly" selected>Monthly</option>
+            <option value="quarterly">Quarterly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+        </label>
+        <label>Next renewal
+          <input id="fieldRenewal" required type="date">
+          <span class="date-shortcuts">
+            <button type="button" data-days="0">Today</button>
+            <button type="button" data-days="7">In 7 days</button>
+            <button type="button" data-days="30">In 30 days</button>
+          </span>
+        </label>
+        <label>Status
+          <select id="fieldStatus">
+            <option value="active">Active</option>
+            <option value="trial">Free trial</option>
+            <option value="paused">Paused</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </label>
+        <label>Category
+          <select id="fieldCategory">
+            <option>Entertainment</option>
+            <option>Music</option>
+            <option>Gaming</option>
+            <option>Software</option>
+            <option>Cloud & storage</option>
+            <option>Health & fitness</option>
+            <option>Food</option>
+            <option>Shopping</option>
+            <option>News & books</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label>Remind me
+          <select id="fieldReminder">
+            <option value="0">On renewal day</option>
+            <option value="1">1 day before</option>
+            <option value="3" selected>3 days before</option>
+            <option value="7">7 days before</option>
+            <option value="14">14 days before</option>
+            <option value="30">30 days before</option>
+          </select>
+        </label>
+        <label class="wide">Cancellation / account link
+          <input id="fieldCancelUrl" type="text" inputmode="url" autocomplete="url" placeholder="https://…">
+        </label>
+        <label class="wide">Notes
+          <textarea id="fieldNotes" rows="3" maxlength="500" placeholder="Why you keep it, when you last used it, shared with…"></textarea>
+        </label>
+      </div>
+      <p class="form-summary" id="formSummary">Enter a price to see the monthly and yearly cost.</p>
+      <div class="dialog-actions">
+        <button class="ghost" id="cancelDialogBtn" type="button">Cancel</button>
+        <button class="primary" type="submit">Save subscription</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="syncDialog">
+    <div class="sync-box">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Optional sync</p>
+          <h2>Anonymous sync code</h2>
+        </div>
+        <button class="icon-btn" id="closeSyncBtn" type="button" aria-label="Close">×</button>
+      </div>
+      <p class="sync-copy">Use the same secret code on two devices. No email, no account and no bank login. Your subscriptions are encrypted in the browser before syncing.</p>
+      <div class="sync-status" id="syncStatus">Sync is off on this device.</div>
+      <label class="sync-label">Your sync code
+        <textarea id="syncCode" rows="3" spellcheck="false" placeholder="Generate a code, or paste the code from your other device"></textarea>
+      </label>
+      <p class="sync-warning"><strong>Treat this code like a password.</strong> Anyone who has it can access the encrypted vault. If you lose it, the synced data cannot be recovered.</p>
+      <div class="sync-actions">
+        <button class="ghost" id="generateSyncBtn" type="button">Generate code</button>
+        <button class="ghost" id="copySyncBtn" type="button">Copy code</button>
+        <button class="primary" id="connectSyncBtn" type="button">Connect & sync</button>
+        <button class="ghost" id="disconnectSyncBtn" type="button">Disconnect</button>
+      </div>
+      <p class="sync-note" id="syncBackendNote"></p>
+    </div>
+  </dialog>
+
+  <button class="mobile-add" id="mobileAddBtn" type="button">+ Add subscription</button>
+
+  <dialog id="monthlyCheckDialog">
+    <div class="sync-box">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Monthly check</p>
+          <h2>Still worth paying for?</h2>
+        </div>
+        <button class="icon-btn" id="closeMonthlyCheckBtn" type="button" aria-label="Close">×</button>
+      </div>
+      <p class="sync-copy">These renew in the next 30 days. Keep them, open the cancellation page, or snooze the decision for a week.</p>
+      <div id="monthlyCheckList" class="review-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="helpDialog">
+    <div class="sync-box">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Sub Reaper</p>
+          <h2>Mini tutorial</h2>
+        </div>
+        <button class="icon-btn" id="closeHelpBtn" type="button" aria-label="Close">×</button>
+      </div>
+      <ol class="help-steps">
+        <li data-step="1"><strong>Add what you pay for.</strong><span>Start with the name, price and next renewal date. Everything else is optional.</span><div class="tutorial-important"><b>Important</b><p>No account and no bank login. Your list stays in this browser unless you turn on sync. To use it on a second device, open <strong>More</strong> at the top and choose <strong>Anonymous sync</strong>.</p></div></li>
+        <li data-step="2"><strong>See what charges next.</strong><span>The next-charge panel and 30-day timeline show what is coming, when, and what it costs.</span></li>
+        <li data-step="3"><strong>Decide what to keep.</strong><span>Tap <b>Keep</b> if you still want it. If you cancel it on the service’s website, come back here and tap <b>Reap it</b>.</span></li>
+        <li data-step="4"><strong>Back up or sync.</strong><span>Export a backup file before clearing browser data or switching devices.</span></li>
+      </ol>
+      <div class="tutorial-nav">
+        <button class="ghost" id="tutorialBackBtn" type="button">Back</button>
+        <span id="tutorialStepLabel">Step 1 of 4</span>
+        <button class="primary" id="tutorialNextBtn" type="button">Next</button>
+        <button class="primary" id="helpAddBtn" type="button" hidden>Add a subscription</button>
+      </div>
+    </div>
+  </dialog>
+
+
+  <dialog id="installDialog">
+    <div class="sync-box">
+      <div class="dialog-head"><div><p class="eyebrow">Sub Reaper</p><h2>Install the app</h2></div><button class="icon-btn" id="closeInstallBtn" type="button" aria-label="Close">×</button></div>
+      <div class="install-copy">
+        <p><strong>Android / Chrome:</strong> open the browser menu (⋮), then tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+        <p><strong>iPhone / Safari:</strong> tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</p>
+        <p>The installed app and the website use the same list when you connect them with the same anonymous sync code.</p>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="importDialog">
+    <div class="sync-box">
+      <div class="dialog-head"><div><p class="eyebrow">Sub Reaper</p><h2>Import backup</h2></div><button class="icon-btn" id="closeImportBtn" type="button" aria-label="Close">×</button></div>
+      <p class="sync-copy">Choose the backup file, or paste its contents below if your browser does not open the file picker.</p>
+      <label class="file-button import-label import-choose">Choose backup file<input id="importFile" type="file" accept=".json,application/json,text/plain"></label>
+      <label class="import-paste-label">Or paste backup contents<textarea id="importText" rows="7" placeholder='{"version":1,"currency":"EUR","subscriptions":[...]}'></textarea></label>
+      <div class="tutorial-nav"><span></span><button class="primary" id="importTextBtn" type="button">Import pasted backup</button></div>
+    </div>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
